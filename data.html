@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinknotes — Vintage Mini Notepad Desk</title>
+
+  <!-- Google Fonts: Architects Daughter + curated vintage & handwriting fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Indie+Flower&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM DESIGN TOKENS & USER PALETTE
+       ========================================================================== */
+    :root {
+      --fav-red: #a83c32;
+      --fav-blue: #9de7f2;
+      --fav-lavender: #d39df2;
+      --fav-pastel-yellow: #e5f29d;
+      --baby-pink: #ffb6c9;
+      --baby-pink-soft: #ffc2d1;
+      --baby-pink-deep: #ff9ebb;
+
+      --paper-white: #fffef9;
+      --paper-cream: #fcf8eb;
+      --brown-dark: #3b2316;
+      --brown-med: #4a2e1b;
+      --brown-stitch: #8c5d3c;
+
+      --active-font: 'Architects Daughter', cursive;
+      --active-ink: #3b2316;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #f7fcfe;
+      /* Vintage ruled book pages background: baby blue horizontal lines + brick-red vertical margin rule */
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(59, 35, 22, 0.08) 0px,
+          rgba(59, 35, 22, 0.02) 18px,
+          transparent 42px
+        ),
+        linear-gradient(
+          90deg,
+          transparent 54px,
+          rgba(168, 60, 50, 0.34) 54px,
+          rgba(168, 60, 50, 0.34) 56px,
+          transparent 56px
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 30px,
+          rgba(123, 204, 224, 0.62) 30px,
+          rgba(123, 204, 224, 0.62) 32px
+        ),
+        linear-gradient(180deg, #eef9fc 0%, #fcfaf2 50%, #eef9fc 100%);
+      background-attachment: local;
+      color: var(--brown-dark);
+      font-family: 'Patrick Hand', cursive;
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        background-image:
+          linear-gradient(90deg, rgba(59, 35, 22, 0.07) 0px, transparent 24px),
+          linear-gradient(
+            90deg,
+            transparent 28px,
+            rgba(168, 60, 50, 0.3) 28px,
+            rgba(168, 60, 50, 0.3) 29.5px,
+            transparent 29.5px
+          ),
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 30px,
+            rgba(123, 204, 224, 0.62) 30px,
+            rgba(123, 204, 224, 0.62) 32px
+          ),
+          linear-gradient(180deg, #eef9fc 0%, #fcfaf2 50%, #eef9fc 100%);
+      }
+    }
+
+    /* ==========================================================================
+       1. 3D BOOK-OPENING WELCOME ANIMATION ("WELCOME TO BLINKNOTES")
+       ========================================================================== */
+    #book-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at center, rgba(223, 246, 250, 0.94) 0%, rgba(59, 35, 22, 0.88) 100%);
+      backdrop-filter: blur(5px);
+      perspective: 1800px;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #book-intro-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .vintage-book-stage {
+      position: relative;
+      width: min(88vw, 430px);
+      height: min(74vh, 520px);
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vintage-book-stage.zooming {
+      transform: scale(1.16) translateY(-8px);
+    }
+
+    .book-inside-page {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px 20px 20px 8px;
+      border: 4px solid var(--brown-dark);
+      border-left: 14px solid #261409;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(168, 60, 50, 0.35) 34px, rgba(168, 60, 50, 0.35) 36px, transparent 36px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 28px,
+          #9de7f2 28px,
+          #9de7f2 30px
+        );
+      box-shadow:
+        0 24px 55px rgba(24, 12, 5, 0.55),
+        inset 12px 0 22px rgba(59, 35, 22, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 24px 28px 46px;
+    }
+
+    .book-front-cover {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.05s cubic-bezier(0.64, 0.04, 0.35, 1);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .book-front-cover.is-open {
+      transform: rotateY(-168deg);
+    }
+
+    .book-cover-front-face,
+    .book-cover-back-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px 20px 20px 8px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .book-cover-front-face {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(145deg, #52321e 0%, #3b2316 60%, #29160b 100%);
+      border: 4px solid #221107;
+      border-left: 16px solid #1f1006;
+      box-shadow:
+        0 24px 55px rgba(20, 10, 4, 0.6),
+        inset 3px 0 0 rgba(255, 182, 201, 0.38),
+        inset -2px -2px 8px rgba(0, 0, 0, 0.45);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .book-cover-back-face {
+      transform: rotateY(180deg);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(157, 231, 242, 0.38) 0 14px,
+          rgba(255, 182, 201, 0.42) 14px 28px
+        ),
+        #fcf8eb;
+      border: 4px solid var(--brown-dark);
+      box-shadow: inset -10px 0 20px rgba(59, 35, 22, 0.2);
+    }
+
+    .book-cover-plaque {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #fffef9 0%, #f5fbfc 100%);
+      border: 3px solid var(--baby-pink-deep);
+      outline: 2px dashed var(--brown-stitch);
+      outline-offset: -7px;
+      border-radius: 12px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .brass-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, #ffb6c9 0%, #ff9ebb 100%);
+      border: 2px solid #241308;
+      z-index: 3;
+    }
+    .brass-tl { top: 6px; left: 10px; border-radius: 4px 0 14px 0; }
+    .brass-tr { top: 6px; right: 6px; border-radius: 0 12px 0 14px; }
+    .brass-bl { bottom: 6px; left: 10px; border-radius: 0 14px 0 4px; }
+    .brass-br { bottom: 6px; right: 6px; border-radius: 14px 0 12px 0; }
+
+    /* ==========================================================================
+       2. SCALLOPED PLAID TOP CANOPY (Baby blue, white, baby pink, dark brown)
+       ========================================================================== */
+    .top-canopy-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 7px rgba(59, 35, 22, 0.26));
+    }
+
+    .canopy-plaid-band {
+      height: 26px;
+      width: 100%;
+      border-bottom: 2.5px solid var(--brown-dark);
+      background-color: #ffffff;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(157, 231, 242, 0.72) 0px,
+          rgba(157, 231, 242, 0.72) 18px,
+          rgba(255, 255, 255, 0.92) 18px,
+          rgba(255, 255, 255, 0.92) 26px,
+          rgba(255, 182, 201, 0.85) 26px,
+          rgba(255, 182, 201, 0.85) 40px,
+          rgba(59, 35, 22, 0.42) 40px,
+          rgba(59, 35, 22, 0.42) 43px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(157, 231, 242, 0.6) 0px,
+          rgba(157, 231, 242, 0.6) 10px,
+          rgba(255, 182, 201, 0.78) 10px,
+          rgba(255, 182, 201, 0.78) 18px,
+          rgba(59, 35, 22, 0.32) 18px,
+          rgba(59, 35, 22, 0.32) 20px
+        );
+    }
+
+    .canopy-scallops {
+      height: 14px;
+      width: 100%;
+      background-image:
+        radial-gradient(circle at 18px 0px, #9de7f2 15px, #3b2316 15.5px, #3b2316 17.5px, transparent 18px),
+        radial-gradient(circle at 54px 0px, #fffef9 15px, #3b2316 15.5px, #3b2316 17.5px, transparent 18px),
+        radial-gradient(circle at 90px 0px, #ffb6c9 15px, #3b2316 15.5px, #3b2316 17.5px, transparent 18px),
+        radial-gradient(circle at 126px 0px, #4a2e1b 15px, #3b2316 15.5px, #3b2316 17.5px, transparent 18px);
+      background-size: 144px 18px;
+      background-repeat: repeat-x;
+    }
+
+    /* ==========================================================================
+       3. WIDER POCKET IRON SPIRAL-BOUND RIPPED-PAPER COMPOSER
+       ========================================================================== */
+    .spiral-ripped-composer {
+      position: relative;
+      padding-top: 18px;
+      filter:
+        drop-shadow(0 3px 1px rgba(59, 35, 22, 0.25))
+        drop-shadow(0 12px 22px rgba(59, 35, 22, 0.26));
+    }
+
+    .spiral-book-backing {
+      position: absolute;
+      top: 14px;
+      left: 4px;
+      right: 4px;
+      bottom: -5px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(155deg, #4f301d 0%, #3b2316 70%, #26140a 100%);
+      border: 2.5px solid #221107;
+      border-radius: 10px 10px 14px 14px;
+      z-index: 1;
+    }
+
+    .composer-brass-bl,
+    .composer-brass-br {
+      position: absolute;
+      bottom: -5px;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #ffb6c9 0%, #ff9ebb 100%);
+      border: 2px solid #241308;
+      z-index: 2;
+    }
+    .composer-brass-bl { left: 4px; border-radius: 0 12px 0 12px; }
+    .composer-brass-br { right: 4px; border-radius: 12px 0 12px 0; }
+
+    .composer-ribbon-tab {
+      position: absolute;
+      bottom: -18px;
+      left: 34px;
+      width: 18px;
+      height: 22px;
+      background: #a83c32;
+      border-left: 1.5px solid #3b2316;
+      border-right: 1.5px solid #3b2316;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+      z-index: 1;
+    }
+
+    .iron-spiral-bar {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 30px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .iron-coil-unit {
+      position: relative;
+      width: 14px;
+      height: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .iron-coil-wire {
+      width: 11px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #1c1d21 0%,
+        #5c626e 35%,
+        #b0b7c3 52%,
+        #3a3e47 75%,
+        #141518 100%
+      );
+      border: 1.5px solid #121316;
+      box-shadow:
+        0 3px 4px rgba(0, 0, 0, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transform: rotate(-6deg);
+    }
+
+    .iron-coil-hole {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2b180d;
+      border: 1.5px solid #6b4c35;
+      margin-top: -6px;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.75);
+    }
+
+    .composer-ripped-paper {
+      position: relative;
+      z-index: 10;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(59, 35, 22, 0.12) 0px,
+          rgba(59, 35, 22, 0.03) 10px,
+          transparent 22px
+        ),
+        linear-gradient(
+          90deg,
+          transparent 26px,
+          rgba(168, 60, 50, 0.42) 26px,
+          rgba(168, 60, 50, 0.42) 27.5px,
+          transparent 27.5px
+        ),
+        radial-gradient(rgba(140, 93, 60, 0.07) 1px, transparent 0),
+        linear-gradient(180deg, #fffef9 0%, #fcf8eb 100%);
+      background-size: 100% 100%, 100% 100%, 14px 14px, 100% 100%;
+      padding: 24px 18px 16px 34px;
+      clip-path: polygon(
+        0% 0%, 100% 0%,
+        99.2% 6%, 100% 13%, 99% 20%, 100% 27%, 99.1% 34%, 100% 41%,
+        99% 48%, 100% 55%, 99.2% 62%, 100% 69%, 99% 76%, 100% 83%,
+        99.1% 90%, 99.8% calc(100% - 7px),
+        97% calc(100% - 1px), 94% calc(100% - 8px), 91% calc(100% - 2px),
+        88% calc(100% - 9px), 85% calc(100% - 3px), 82% calc(100% - 7px),
+        79% calc(100% - 1px), 76% calc(100% - 8px), 73% calc(100% - 2px),
+        70% calc(100% - 9px), 67% calc(100% - 2px), 64% calc(100% - 7px),
+        61% calc(100% - 1px), 58% calc(100% - 8px), 55% calc(100% - 3px),
+        52% calc(100% - 9px), 49% calc(100% - 2px), 46% calc(100% - 7px),
+        43% calc(100% - 1px), 40% calc(100% - 8px), 37% calc(100% - 2px),
+        34% calc(100% - 9px), 31% calc(100% - 3px), 28% calc(100% - 7px),
+        25% calc(100% - 1px), 22% calc(100% - 8px), 19% calc(100% - 2px),
+        16% calc(100% - 9px), 13% calc(100% - 2px), 10% calc(100% - 7px),
+        7% calc(100% - 1px), 4% calc(100% - 8px), 1% calc(100% - 2px),
+        0.2% calc(100% - 6px),
+        0.9% 90%, 0% 83%, 1% 76%, 0% 69%, 0.8% 62%, 0% 55%,
+        1% 48%, 0% 41%, 0.9% 34%, 0% 27%, 1% 20%, 0% 13%, 0.8% 6%
+      );
+    }
+
+    .composer-ripped-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow:
+        inset 0 -12px 9px -8px rgba(140, 93, 60, 0.38),
+        inset 7px 0 8px -6px rgba(140, 93, 60, 0.32),
+        inset -7px 0 8px -6px rgba(140, 93, 60, 0.32);
+      z-index: 2;
+    }
+
+    @keyframes tearFreshSheetOff {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+      35% { opacity: 0.95; transform: translateY(10px) rotate(-1.6deg) scale(0.99); }
+      100% { opacity: 0; transform: translateY(75px) rotate(4deg) scale(0.94); }
+    }
+
+    .composer-tear-ghost {
+      position: absolute;
+      inset: 0;
+      background-color: #fffef9;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 26px,
+        #9de7f2 26px,
+        #9de7f2 28px
+      );
+      z-index: 30;
+      pointer-events: none;
+      animation: tearFreshSheetOff 0.45s cubic-bezier(0.35, 0, 0.75, 0.6) forwards;
+    }
+
+    .lined-editor-area {
+      width: 100%;
+      background-color: transparent;
+      border: none;
+      border-top: 1.5px dashed rgba(168, 60, 50, 0.38);
+      outline: none;
+      resize: vertical;
+      font-family: var(--active-font);
+      color: var(--active-ink);
+      font-size: 1.05rem;
+      line-height: 28px;
+      padding: 2px 4px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 26px,
+        #9de7f2 26px,
+        #9de7f2 28px
+      );
+    }
+
+    .lined-editor-area::placeholder {
+      color: #8c5d3c;
+      opacity: 0.78;
+    }
+
+    .btn-vintage-add {
+      background: linear-gradient(180deg, #ffb6c9 0%, #ff9ebb 100%);
+      color: var(--brown-dark);
+      border: 2.5px solid var(--brown-dark);
+      border-radius: 12px;
+      box-shadow: 0 3.5px 0 var(--brown-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-vintage-add:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 4.5px 0 var(--brown-dark);
+    }
+
+    .btn-vintage-add:active {
+      transform: translateY(2.5px);
+      box-shadow: 0 1px 0 var(--brown-dark);
+    }
+
+    /* ==========================================================================
+       4. DRAGGABLE RIPPED BOOK-PAGE NOTES
+       ========================================================================== */
+    @keyframes popNotepadIn {
+      0% { opacity: 0; transform: translateY(-20px) rotate(-2.5deg) scale(0.93); }
+      65% { opacity: 1; transform: translateY(3px) rotate(1deg) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) rotate(var(--page-tilt, -0.4deg)) scale(1); }
+    }
+
+    .mini-notepad-wrapper {
+      animation: popNotepadIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      position: relative;
+      transform-origin: top center;
+      transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) rotate(var(--page-tilt, -0.4deg));
+      filter:
+        drop-shadow(0 2px 1px rgba(59, 35, 22, 0.25))
+        drop-shadow(0 10px 18px rgba(59, 35, 22, 0.22));
+      touch-action: pan-y;
+    }
+
+    .mini-notepad-wrapper:hover {
+      transform: translate3d(var(--drag-x, 0px), calc(var(--drag-y, 0px) - 6px), 0) rotate(0deg) scale(1.012);
+      filter:
+        drop-shadow(0 4px 2px rgba(59, 35, 22, 0.28))
+        drop-shadow(0 16px 26px rgba(59, 35, 22, 0.28));
+      z-index: 15;
+    }
+
+    .mini-notepad-wrapper.is-dragging {
+      transition: none !important;
+      animation: none !important;
+      cursor: grabbing !important;
+      transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) rotate(0deg) scale(1.03);
+      filter:
+        drop-shadow(0 10px 6px rgba(59, 35, 22, 0.28))
+        drop-shadow(0 24px 36px rgba(59, 35, 22, 0.34));
+    }
+
+    .mini-notepad-wrapper .book-page-header {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .mini-notepad-wrapper.is-dragging .book-page-header {
+      cursor: grabbing;
+    }
+
+    @keyframes ripNotepadAway {
+      0% { opacity: 1; transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) rotate(var(--page-tilt, 0deg)) scale(1); }
+      22% { opacity: 1; transform: translate3d(var(--drag-x, 0px), calc(var(--drag-y, 0px) - 5px), 0) rotate(-2.2deg) scale(1.02); }
+      50% { opacity: 0.92; transform: translate3d(var(--drag-x, 0px), calc(var(--drag-y, 0px) + 20px), 0) rotate(5.2deg) skewX(-2.5deg); }
+      100% { opacity: 0; transform: translate3d(var(--drag-x, 0px), calc(var(--drag-y, 0px) + 140px), 0) rotate(14deg) scale(0.87); }
+    }
+
+    .mini-notepad-wrapper.is-ripping {
+      pointer-events: none;
+      z-index: 30;
+      animation: ripNotepadAway 0.68s cubic-bezier(0.4, 0, 0.85, 0.6) forwards;
+    }
+
+    .mini-notepad-wrapper.is-ripping .perforation-seam {
+      background: repeating-linear-gradient(90deg, #a83c32 0px, #a83c32 6px, transparent 6px, transparent 11px);
+      height: 4px;
+      box-shadow: 0 0 8px rgba(168, 60, 50, 0.65);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2.5deg);
+      width: 92px;
+      height: 21px;
+      z-index: 25;
+      opacity: 0.93;
+      border-left: 2px dotted rgba(59, 35, 22, 0.42);
+      border-right: 2px dotted rgba(59, 35, 22, 0.42);
+      box-shadow: 0 2px 4px rgba(59, 35, 22, 0.18);
+      pointer-events: none;
+    }
+
+    .ripped-book-sheet {
+      position: relative;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(59, 35, 22, 0.14) 0px,
+          rgba(59, 35, 22, 0.04) 10px,
+          transparent 24px
+        ),
+        radial-gradient(rgba(140, 93, 60, 0.07) 1px, transparent 0),
+        linear-gradient(180deg, #fffef9 0%, #fcf8eb 100%);
+      background-size: 100% 100%, 14px 14px, 100% 100%;
+      clip-path: polygon(
+        0% 8px, 3% 2px, 6% 9px, 9% 3px, 12% 8px, 15% 1px, 18% 7px, 21% 2px,
+        24% 9px, 27% 3px, 30% 8px, 33% 1px, 36% 7px, 39% 2px, 42% 9px, 45% 2px,
+        48% 8px, 51% 1px, 54% 7px, 57% 2px, 60% 9px, 63% 3px, 66% 8px, 69% 1px,
+        72% 7px, 75% 2px, 78% 9px, 81% 3px, 84% 8px, 87% 1px, 90% 7px, 93% 2px,
+        96% 8px, 100% 3px,
+        100% calc(100% - 7px),
+        97% calc(100% - 1px), 94% calc(100% - 8px), 91% calc(100% - 2px),
+        88% calc(100% - 9px), 85% calc(100% - 3px), 82% calc(100% - 7px),
+        79% calc(100% - 1px), 76% calc(100% - 8px), 73% calc(100% - 2px),
+        70% calc(100% - 9px), 67% calc(100% - 2px), 64% calc(100% - 7px),
+        61% calc(100% - 1px), 58% calc(100% - 8px), 55% calc(100% - 3px),
+        52% calc(100% - 9px), 49% calc(100% - 2px), 46% calc(100% - 7px),
+        43% calc(100% - 1px), 40% calc(100% - 8px), 37% calc(100% - 2px),
+        34% calc(100% - 9px), 31% calc(100% - 3px), 28% calc(100% - 7px),
+        25% calc(100% - 1px), 22% calc(100% - 8px), 19% calc(100% - 2px),
+        16% calc(100% - 9px), 13% calc(100% - 2px), 10% calc(100% - 7px),
+        7% calc(100% - 1px), 4% calc(100% - 8px), 1% calc(100% - 2px),
+        0% calc(100% - 6px)
+      );
+      overflow: hidden;
+    }
+
+    .ripped-book-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow:
+        inset 0 11px 8px -8px rgba(140, 93, 60, 0.35),
+        inset 0 -11px 8px -8px rgba(140, 93, 60, 0.35),
+        inset 3px 0 0 rgba(255, 182, 201, 0.55);
+      z-index: 4;
+    }
+
+    .book-page-header {
+      background: linear-gradient(180deg, rgba(255, 182, 201, 0.45) 0%, rgba(255, 254, 249, 0.25) 100%);
+      border-bottom: 1.5px solid rgba(59, 35, 22, 0.28);
+      padding: 16px 14px 7px 38px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .spine-tear-holes {
+      position: absolute;
+      left: 7px;
+      top: 22px;
+      bottom: 22px;
+      width: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .spine-tear-hole {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(59, 35, 22, 0.16);
+      box-shadow: inset 1px 1px 2px rgba(59, 35, 22, 0.42);
+    }
+
+    .perforation-seam {
+      height: 2px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(168, 60, 50, 0.35) 0px,
+        rgba(168, 60, 50, 0.35) 5px,
+        transparent 5px,
+        transparent 9px
+      );
+      transition: all 0.2s ease;
+    }
+
+    .notepad-ruled-sheet {
+      position: relative;
+      background-color: transparent;
+      min-height: 176px;
+      padding: 6px 16px 24px 38px;
+      background-image:
+        linear-gradient(
+          90deg,
+          transparent 26px,
+          rgba(168, 60, 50, 0.48) 26px,
+          rgba(168, 60, 50, 0.48) 27.5px,
+          transparent 27.5px
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 26px,
+          #9de7f2 26px,
+          #9de7f2 28px
+        );
+    }
+
+    .book-page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 18px 12px 38px;
+      font-size: 11px;
+      color: #8c5d3c;
+      font-style: italic;
+      position: relative;
+    }
+
+    .book-page-dogear {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #e8f7fa 45%, #b8dce3 50%, #8c5d3c 56%);
+      border-top-left-radius: 4px;
+      box-shadow: -2px -2px 4px rgba(59, 35, 22, 0.14);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .notepad-typed-content {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 28px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .notepad-inline-edit {
+      width: 100%;
+      min-height: 140px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 1.08rem;
+      line-height: 28px;
+      padding: 0;
+      margin: 0;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #dff6fa; }
+    ::-webkit-scrollbar-thumb { background: #8c5d3c; border: 2px solid #dff6fa; border-radius: 999px; }
+
+    /* ==========================================================================
+       5. CATEGORIES BOOK LOBBY OVERLAY
+       ========================================================================== */
+    .little-book-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(180deg, #9de7f2 0%, #7cd6e6 100%);
+      color: var(--brown-dark);
+      border: 2px solid var(--brown-dark);
+      border-radius: 12px;
+      padding: 6px 13px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      box-shadow: 0 3px 0 var(--brown-dark);
+      transition: transform 0.14s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .little-book-trigger:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .little-book-trigger:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown-dark); }
+
+    #categories-lobby-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 8500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(238, 249, 252, 0.92) 0%, rgba(59, 35, 22, 0.84) 100%);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #categories-lobby-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lobby-bookcase-modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(90deg, transparent 28px, rgba(168, 60, 50, 0.3) 28px, rgba(168, 60, 50, 0.3) 29.5px, transparent 29.5px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 28px,
+          rgba(157, 231, 242, 0.65) 28px,
+          rgba(157, 231, 242, 0.65) 30px
+        );
+      border: 4px solid var(--brown-dark);
+      border-left: 14px solid #261409;
+      border-radius: 10px 22px 22px 10px;
+      box-shadow: 0 24px 60px rgba(24, 12, 5, 0.6);
+      padding: 22px 22px 24px 40px;
+      position: relative;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #categories-lobby-overlay.is-open .lobby-bookcase-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .category-book-card {
+      position: relative;
+      background: linear-gradient(155deg, #fffef9 0%, #fcf8eb 100%);
+      border: 2.5px solid var(--brown-dark);
+      border-left: 11px solid var(--book-spine, #a83c32);
+      border-radius: 6px 14px 14px 6px;
+      padding: 14px;
+      text-align: left;
+      box-shadow: 0 4px 0 var(--brown-dark);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+
+    .category-book-card:hover {
+      transform: translateY(-3px) rotate(-0.6deg);
+      box-shadow: 0 7px 0 var(--brown-dark);
+    }
+
+    .category-book-card.is-selected {
+      background: linear-gradient(155deg, #eef9fc 0%, #fffef9 100%);
+      outline: 3px solid #ffb6c9;
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       6. AUTH MODAL (USERNAME + 4-DIGIT PIN) & VINTAGE SAVE TOAST
+       ========================================================================== */
+    #auth-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(238, 249, 252, 0.9) 0%, rgba(59, 35, 22, 0.85) 100%);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #auth-modal-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .auth-vintage-card {
+      width: 100%;
+      max-width: 410px;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(90deg, transparent 22px, rgba(168, 60, 50, 0.28) 22px, rgba(168, 60, 50, 0.28) 23.5px, transparent 23.5px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 26px,
+          rgba(157, 231, 242, 0.55) 26px,
+          rgba(157, 231, 242, 0.55) 28px
+        );
+      border: 4px solid var(--brown-dark);
+      border-left: 12px solid #261409;
+      border-radius: 10px 20px 20px 10px;
+      box-shadow: 0 22px 52px rgba(24, 12, 5, 0.58);
+      padding: 22px 22px 22px 34px;
+      transform: translateY(12px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #auth-modal-overlay.is-open .auth-vintage-card {
+      transform: translateY(0) scale(1);
+    }
+
+    #vintage-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9500;
+      background: #fffef9;
+      color: #a83c32;
+      border: 3px solid #a83c32;
+      outline: 2px dashed #3b2316;
+      outline-offset: -5px;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: 'Architects Daughter', cursive;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(59, 35, 22, 0.28);
+      transform: translateY(20px) rotate(-2deg) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #vintage-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) rotate(-1deg) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       1. 3D BOOK-OPENING WELCOME SPLASH SCREEN
+       ========================================================================= -->
+  <div id="book-intro-overlay" role="dialog" aria-label="Welcome to Blinknotes">
+    <div id="book-stage" class="vintage-book-stage">
+      <div class="book-inside-page">
+        <div class="bg-[#ffb6c9] border-2 border-[#3b2316] px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-3">
+          Est. Stationery Desk
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#3b2316] mb-2" style="font-family: 'Architects Daughter', cursive;">
+          Opening your desk...
+        </h2>
+        <p class="text-base sm:text-lg text-[#4a2e1b] max-w-xs" style="font-family: 'Architects Daughter', cursive;">
+          Fresh white sheets, baby blue lines &amp; favorite inks ready!
+        </p>
+        <div class="mt-5 flex gap-2">
+          <span class="w-4 h-4 rounded-full bg-[#a83c32] border border-[#3b2316]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#9de7f2] border border-[#3b2316]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#d39df2] border border-[#3b2316]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#e5f29d] border border-[#3b2316]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#ffb6c9] border border-[#3b2316]"></span>
+        </div>
+      </div>
+
+      <div id="book-front-cover" class="book-front-cover" title="Click to open Blinknotes">
+        <div class="book-cover-front-face">
+          <div class="brass-corner brass-tl"></div>
+          <div class="brass-corner brass-tr"></div>
+          <div class="brass-corner brass-bl"></div>
+          <div class="brass-corner brass-br"></div>
+
+          <div class="book-cover-plaque">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold tracking-widest uppercase bg-[#d39df2] text-[#3b2316] border border-[#3b2316]">
+                Pocket Edition
+              </span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold tracking-widest uppercase bg-[#ffb6c9] text-[#3b2316] border border-[#3b2316]">
+                No. 01
+              </span>
+            </div>
+
+            <div class="my-auto px-2">
+              <div class="inline-block bg-[#9de7f2] border-2 border-[#3b2316] px-3 py-1 rounded-lg mb-3 transform -rotate-2 shadow-sm">
+                <span class="text-xs font-bold tracking-widest uppercase text-[#3b2316]">
+                  ★ Personal Notepad ★
+                </span>
+              </div>
+              <h1
+                class="text-3xl sm:text-5xl font-extrabold tracking-wide text-[#3b2316] leading-tight drop-shadow-sm"
+                style="font-family: 'Playfair Display', serif;"
+              >
+                WELCOME TO<br />
+                <span class="text-[#a83c32] underline decoration-[#9de7f2] decoration-4 underline-offset-4">
+                  BLINKNOTES
+                </span>
+              </h1>
+              <p class="mt-3 text-sm sm:text-base text-[#4a2e1b]" style="font-family: 'Architects Daughter', cursive;">
+                Ripped book pages &amp; spiral pocket pads
+              </p>
+            </div>
+
+            <div class="w-full pt-2 border-t-2 border-dashed border-[#8c5d3c] flex items-center justify-between text-xs font-bold text-[#3b2316]">
+              <span>BABY BLUE &amp; PINK</span>
+              <span class="text-[#a83c32]">CLICK OR WAIT...</span>
+            </div>
+          </div>
+        </div>
+        <div class="book-cover-back-face"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. SCALLOPED PLAID TOP CANOPY
+       ========================================================================= -->
+  <header class="top-canopy-wrapper" aria-hidden="true">
+    <div class="canopy-plaid-band"></div>
+    <div class="canopy-scallops"></div>
+  </header>
+
+  <!-- =========================================================================
+       3. MAIN BLINKNOTES STATIONERY DESK
+       ========================================================================= -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-16">
+    <!-- Top Vintage Stationery Header Bar -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3 bg-[#fffef9] border-[3px] border-[#3b2316] rounded-2xl px-5 py-2.5 shadow-[0_4px_0_#3b2316]">
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="8" width="36" height="34" rx="5" fill="#3b2316" />
+          <rect x="10" y="11" width="28" height="27" rx="3" fill="#fffef9" />
+          <rect x="10" y="11" width="28" height="6" rx="2" fill="#ffb6c9" />
+          <line x1="13" y1="22" x2="35" y2="22" stroke="#9de7f2" stroke-width="2" />
+          <line x1="13" y1="28" x2="35" y2="28" stroke="#9de7f2" stroke-width="2" />
+          <line x1="13" y1="34" x2="28" y2="34" stroke="#9de7f2" stroke-width="2" />
+          <circle cx="15" cy="9" r="2" fill="#ffb6c9" stroke="#3b2316" stroke-width="1.2" />
+          <circle cx="24" cy="9" r="2" fill="#ffb6c9" stroke="#3b2316" stroke-width="1.2" />
+          <circle cx="33" cy="9" r="2" fill="#ffb6c9" stroke="#3b2316" stroke-width="1.2" />
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#3b2316]" style="font-family: 'Playfair Display', serif;">
+              Blinknotes
+            </h1>
+            <span class="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-[#9de7f2] border border-[#3b2316] text-[#3b2316]">
+              Desk
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#4a2e1b]" style="font-family: 'Architects Daughter', cursive;">
+            Jot in your spiral book &amp; rip a page onto the desk
+          </p>
+        </div>
+      </div>
+
+      <!-- Desk Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <div class="bg-[#ffb6c9] border-2 border-[#3b2316] rounded-xl px-3.5 py-1.5 text-sm font-bold text-[#3b2316] shadow-[0_3px_0_#3b2316]">
+          <span id="note-count">0</span> Ripped Pages
+        </div>
+
+        <div class="relative">
+          <input
+            id="search-notes"
+            type="text"
+            placeholder="Filter pages..."
+            class="bg-[#fffef9] border-2 border-[#3b2316] rounded-xl pl-3 pr-8 py-1.5 text-sm text-[#3b2316] placeholder-[#8c5d3c] focus:outline-none focus:ring-2 focus:ring-[#9de7f2] shadow-[0_3px_0_#3b2316]"
+            style="font-family: 'Architects Daughter', cursive;"
+          />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8c5d3c]">✎</span>
+        </div>
+
+        <button
+          id="replay-intro-btn"
+          type="button"
+          class="bg-[#d39df2] hover:brightness-105 active:translate-y-0.5 border-2 border-[#3b2316] rounded-xl px-3.5 py-1.5 text-sm font-bold text-[#3b2316] shadow-[0_3px_0_#3b2316] transition cursor-pointer"
+          title="Replay Book Opening Animation"
+        >
+          📖 Replay Intro
+        </button>
+
+        <button
+          id="header-save-btn"
+          type="button"
+          class="bg-[#e5f29d] hover:brightness-105 active:translate-y-0.5 border-2 border-[#3b2316] rounded-xl px-3.5 py-1.5 text-sm font-bold text-[#3b2316] shadow-[0_3px_0_#3b2316] transition cursor-pointer"
+          title="Save all notes, positions, categories, and draft (Ctrl+S)"
+        >
+          💾 Save
+        </button>
+
+        <button
+          id="open-lobby-btn"
+          type="button"
+          class="little-book-trigger"
+          title="Open Chapter & Category Lobby"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="20" height="22" rx="3" fill="#a83c32" stroke="#3b2316" stroke-width="2" />
+            <rect x="4" y="3" width="4.5" height="22" rx="1.5" fill="#3b2316" />
+            <rect x="10.5" y="7" width="10" height="6" rx="1.5" fill="#ffb6c9" stroke="#3b2316" stroke-width="1.3" />
+            <line x1="11" y1="17" x2="20" y2="17" stroke="#fffef9" stroke-width="1.6" stroke-linecap="round" />
+            <line x1="11" y1="20.5" x2="17.5" y2="20.5" stroke="#9de7f2" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>Categories Book</span>
+          <span
+            id="active-category-pill"
+            class="bg-[#ffb6c9] border border-[#3b2316] rounded-full px-2 py-0.2 text-[11px] font-extrabold text-[#3b2316]"
+          >
+            All Notes
+          </span>
+        </button>
+
+        <!-- Account Controls: Sign Up / Log In (logged out) or User Badge + Log Out (logged in) -->
+        <div id="auth-logged-out-controls" class="flex items-center gap-2">
+          <button
+            id="open-signup-btn"
+            type="button"
+            class="bg-[#ffb6c9] hover:brightness-105 active:translate-y-0.5 border-2 border-[#3b2316] rounded-xl px-3 py-1.5 text-sm font-bold text-[#3b2316] shadow-[0_3px_0_#3b2316] transition cursor-pointer"
+          >
+            Sign Up
+          </button>
+          <button
+            id="open-login-btn"
+            type="button"
+            class="bg-[#9de7f2] hover:brightness-105 active:translate-y-0.5 border-2 border-[#3b2316] rounded-xl px-3 py-1.5 text-sm font-bold text-[#3b2316] shadow-[0_3px_0_#3b2316] transition cursor-pointer"
+          >
+            Log In
+          </button>
+        </div>
+
+        <div id="auth-logged-in-controls" class="hidden flex items-center gap-2">
+          <span
+            id="current-user-badge"
+            class="bg-[#fffef9] border-2 border-[#3b2316] rounded-xl px-3 py-1.5 text-sm font-extrabold text-[#3b2316] shadow-[0_3px_0_#3b2316]"
+            style="font-family: 'Architects Daughter', cursive;"
+          >
+            👤 Guest
+          </span>
+          <button
+            id="logout-btn"
+            type="button"
+            class="bg-[#a83c32] hover:brightness-110 active:translate-y-0.5 border-2 border-[#3b2316] rounded-xl px-3 py-1.5 text-sm font-bold text-[#fffef9] shadow-[0_3px_0_#3b2316] transition cursor-pointer"
+          >
+            Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         WIDER POCKET IRON SPIRAL-BOUND RIPPED-PAPER COMPOSER (14 COIL RINGS)
+         ======================================================================= -->
+    <section aria-label="Write a new note" class="spiral-ripped-composer max-w-2xl w-full mx-auto mb-9">
+      <div class="spiral-book-backing"></div>
+      <div class="composer-brass-bl"></div>
+      <div class="composer-brass-br"></div>
+      <div class="composer-ribbon-tab"></div>
+
+      <!-- 14 Metallic Dark Iron Spiral Coil Rings -->
+      <div class="iron-spiral-bar" aria-hidden="true">
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+        <div class="iron-coil-unit"><div class="iron-coil-wire"></div><div class="iron-coil-hole"></div></div>
+      </div>
+
+      <div id="composer-paper-sheet" class="composer-ripped-paper">
+        <div class="book-page-dogear"></div>
+
+        <!-- Running Header -->
+        <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-dashed border-[#8c5d3c]/50 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#a83c32]">
+              ✦ Pocket Spiral Book
+            </span>
+            <button
+              id="composer-category-badge"
+              type="button"
+              class="text-[11px] font-bold text-[#3b2316] bg-[#ffb6c9] hover:brightness-105 px-2 py-0.5 rounded-full border border-[#3b2316] cursor-pointer transition"
+              title="Click to switch category in Categories Lobby"
+            >
+              📚 Chapter: <span id="composer-category-name">All Notes</span>
+            </button>
+          </div>
+          <span class="text-[11px] font-bold text-[#4a2e1b] bg-[#9de7f2]/60 px-2 py-0.5 rounded-full border border-[#3b2316]/40">
+            Baby Blue Ruled
+          </span>
+        </div>
+
+        <!-- Title & Font Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+          <div>
+            <label for="note-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-[#4a2e1b] mb-0.5">
+              Page Heading
+            </label>
+            <input
+              id="note-title-input"
+              type="text"
+              maxlength="40"
+              placeholder="e.g., Chapter 1, List..."
+              class="w-full bg-[#fcf8eb] border-2 border-[#3b2316] rounded-lg px-2.5 py-1 text-xs sm:text-sm text-[#3b2316] placeholder-[#8c5d3c]/70 focus:outline-none focus:ring-2 focus:ring-[#9de7f2]"
+              style="font-family: var(--active-font);"
+            />
+          </div>
+
+          <div>
+            <label for="font-selector" class="block text-[11px] font-bold uppercase tracking-wider text-[#4a2e1b] mb-0.5">
+              Writing Style
+            </label>
+            <select
+              id="font-selector"
+              class="w-full bg-[#ffb6c9] border-2 border-[#3b2316] rounded-lg px-2 py-1 text-xs sm:text-sm font-bold text-[#3b2316] focus:outline-none focus:ring-2 focus:ring-[#9de7f2] cursor-pointer"
+            >
+              <option value="'Architects Daughter', cursive" selected>Architects Daughter</option>
+              <option value="'Patrick Hand', cursive">Patrick Hand</option>
+              <option value="'Caveat', cursive">Caveat</option>
+              <option value="'Indie Flower', cursive">Indie Flower</option>
+              <option value="'Courier Prime', monospace">Courier Prime</option>
+              <option value="'Playfair Display', serif">Playfair Display</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ink & Washi Tape Swatches -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#4a2e1b]">Ink:</span>
+            <div id="ink-picker" class="flex items-center gap-1.5" role="radiogroup" aria-label="Select ink color">
+              <button
+                type="button"
+                data-ink="#3b2316"
+                class="ink-btn w-5 h-5 rounded-full bg-[#3b2316] border-2 border-[#3b2316] ring-2 ring-offset-1 ring-[#a83c32] cursor-pointer transition"
+                title="Dark Brown Ink (#3b2316)"
+              ></button>
+              <button
+                type="button"
+                data-ink="#a83c32"
+                class="ink-btn w-5 h-5 rounded-full bg-[#a83c32] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Brick Red Ink (#a83c32)"
+              ></button>
+              <button
+                type="button"
+                data-ink="#1d5c6b"
+                class="ink-btn w-5 h-5 rounded-full bg-[#1d5c6b] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Deep Teal Ink"
+              ></button>
+              <button
+                type="button"
+                data-ink="#5a2e75"
+                class="ink-btn w-5 h-5 rounded-full bg-[#5a2e75] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Plum Lavender Ink"
+              ></button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#4a2e1b]">Tape:</span>
+            <div id="tape-picker" class="flex items-center gap-1" role="radiogroup" aria-label="Select washi tape color">
+              <button
+                type="button"
+                data-tape="#9de7f2"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#9de7f2] border-2 border-[#3b2316] ring-2 ring-offset-1 ring-[#3b2316] cursor-pointer transition"
+                title="Baby Blue Tape (#9de7f2)"
+              ></button>
+              <button
+                type="button"
+                data-tape="#d39df2"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#d39df2] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Lavender Tape (#d39df2)"
+              ></button>
+              <button
+                type="button"
+                data-tape="#e5f29d"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#e5f29d] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Pastel Yellow-Green Tape (#e5f29d)"
+              ></button>
+              <button
+                type="button"
+                data-tape="#ffb6c9"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#ffb6c9] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Baby Pink Tape (#ffb6c9)"
+              ></button>
+              <button
+                type="button"
+                data-tape="#a83c32"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#a83c32] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Brick Red Tape (#a83c32)"
+              ></button>
+              <button
+                type="button"
+                data-tape="#3b2316"
+                class="tape-btn w-4 h-4 rounded-sm bg-[#3b2316] border-2 border-[#3b2316] cursor-pointer transition"
+                title="Dark Brown Tape (#3b2316)"
+              ></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lined Writing Sheet Input -->
+        <div class="relative mb-2">
+          <textarea
+            id="note-body-input"
+            class="lined-editor-area"
+            rows="3"
+            placeholder="Write on the baby blue lines..."
+          ></textarea>
+          <div id="composer-status" class="hidden mt-1 text-xs font-bold text-[#a83c32]" role="status"></div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 text-[11px] text-[#4a2e1b] truncate">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#9de7f2] border border-[#3b2316] shrink-0"></span>
+            <span class="truncate"><strong id="active-font-label">Architects Daughter</strong></span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="clear-composer-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg border-2 border-[#3b2316] bg-[#fcf8eb] hover:bg-[#ffc2d1] text-xs font-bold text-[#3b2316] transition cursor-pointer"
+            >
+              Clear
+            </button>
+
+            <button
+              id="composer-save-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg border-2 border-[#3b2316] bg-[#e5f29d] hover:brightness-105 text-xs font-bold text-[#3b2316] shadow-[0_2px_0_#3b2316] transition cursor-pointer"
+              title="Save draft & all notes (Ctrl+S)"
+            >
+              💾 Save
+            </button>
+
+            <button
+              id="add-note-btn"
+              type="button"
+              class="btn-vintage-add px-4 py-1 text-sm font-extrabold tracking-wide flex items-center gap-1"
+              style="font-family: 'Architects Daughter', cursive;"
+              title="Add & Auto-Save (Ctrl+Enter)"
+            >
+              <span>+ Add</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         RIPPED BOOK-PAGE NOTES WALL / GRID
+         ======================================================================= -->
+    <section aria-label="Your Ripped Book Pages">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-4 h-4 rotate-45 bg-[#a83c32] border-2 border-[#3b2316] inline-block"></span>
+          <h2 id="wall-heading" class="text-xl sm:text-2xl font-extrabold text-[#3b2316]" style="font-family: 'Playfair Display', serif;">
+            Your Ripped Book Pages
+          </h2>
+        </div>
+        <span class="text-xs sm:text-sm text-[#4a2e1b] bg-[#fffef9] border border-[#3b2316] px-3 py-1 rounded-full">
+          Drag headers to move • Click text to edit inline ✎
+        </span>
+      </div>
+
+      <div id="notepads-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 items-start"></div>
+
+      <div
+        id="empty-state"
+        class="hidden text-center py-14 px-6 bg-[#fffef9] border-[3px] border-dashed border-[#8c5d3c] rounded-2xl max-w-md mx-auto mt-4"
+      >
+        <p class="text-2xl font-bold text-[#3b2316] mb-2" style="font-family: 'Architects Daughter', cursive;">
+          No ripped pages on your desk yet!
+        </p>
+        <p class="text-sm text-[#4a2e1b]">
+          Jot a note in your spiral book above and click <strong>+ Add</strong> to tear off your first page.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       CATEGORIES BOOK LOBBY OVERLAY
+       ========================================================================= -->
+  <div id="categories-lobby-overlay" role="dialog" aria-modal="true" aria-label="Categories Lobby">
+    <div class="lobby-bookcase-modal">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-dashed border-[#8c5d3c]">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-[#ffb6c9] border border-[#3b2316] rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#3b2316] mb-1">
+            <span>📚</span>
+            <span>Blinknotes Library Lobby</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#3b2316]" style="font-family: 'Playfair Display', serif;">
+            Choose a Book Category
+          </h2>
+          <p class="text-xs sm:text-sm text-[#4a2e1b]" style="font-family: 'Architects Daughter', cursive;">
+            Click any chapter book below to view its ripped pages and add new notes directly inside it!
+          </p>
+        </div>
+
+        <button
+          id="close-lobby-btn"
+          type="button"
+          class="bg-[#a83c32] hover:brightness-110 active:translate-y-0.5 text-[#fffef9] border-2 border-[#3b2316] rounded-xl px-3.5 py-1.5 text-sm font-bold shadow-[0_3px_0_#3b2316] cursor-pointer transition"
+        >
+          ✕ Back to Desk
+        </button>
+      </div>
+
+      <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5"></div>
+
+      <div class="bg-[#fcf8eb] border-2 border-[#3b2316] rounded-2xl p-3.5 shadow-[0_3px_0_#3b2316]">
+        <label for="new-category-input" class="block text-xs font-extrabold uppercase tracking-wider text-[#3b2316] mb-1.5">
+          + Create a New Chapter Book
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="new-category-input"
+            type="text"
+            maxlength="28"
+            placeholder="e.g., Recipes, Book Quotes, Wish List..."
+            class="flex-1 bg-[#fffef9] border-2 border-[#3b2316] rounded-xl px-3 py-1.5 text-sm text-[#3b2316] placeholder-[#8c5d3c]/70 focus:outline-none focus:ring-2 focus:ring-[#9de7f2]"
+            style="font-family: 'Architects Daughter', cursive;"
+          />
+          <button
+            id="create-category-btn"
+            type="button"
+            class="btn-vintage-add px-4 py-1.5 text-sm font-extrabold"
+            style="font-family: 'Architects Daughter', cursive;"
+          >
+            + Add Chapter
+          </button>
+        </div>
+        <p id="lobby-feedback" class="hidden mt-1.5 text-xs font-bold text-[#a83c32]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SIGN UP / LOG IN VINTAGE MODAL (USERNAME + 4-DIGIT PIN)
+       ========================================================================= -->
+  <div id="auth-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-vintage-card">
+      <div class="flex items-start justify-between gap-2 pb-2 mb-3 border-b-2 border-dashed border-[#8c5d3c]">
+        <div>
+          <span
+            id="auth-modal-pill"
+            class="inline-block bg-[#e5f29d] border border-[#3b2316] rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#3b2316] mb-1"
+          >
+            Blinknotes Locker
+          </span>
+          <h2 id="auth-modal-title" class="text-2xl font-extrabold text-[#3b2316]" style="font-family: 'Playfair Display', serif;">
+            Sign Up
+          </h2>
+          <p id="auth-modal-subtitle" class="text-xs text-[#4a2e1b]" style="font-family: 'Architects Daughter', cursive;">
+            Create a username &amp; made-up 4-digit PIN for your own desk.
+          </p>
+        </div>
+        <button
+          id="close-auth-btn"
+          type="button"
+          class="bg-[#a83c32] text-[#fffef9] border-2 border-[#3b2316] rounded-lg px-2 py-0.5 text-xs font-bold shadow-[0_2px_0_#3b2316] cursor-pointer"
+          aria-label="Close account modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="auth-form" class="space-y-3" novalidate>
+        <div>
+          <label for="auth-username" class="block text-xs font-extrabold uppercase tracking-wider text-[#3b2316] mb-1">
+            Username
+          </label>
+          <input
+            id="auth-username"
+            type="text"
+            maxlength="24"
+            autocomplete="username"
+            placeholder="e.g., vintage_reader"
+            class="w-full bg-[#fcf8eb] border-2 border-[#3b2316] rounded-xl px-3 py-2 text-sm text-[#3b2316] placeholder-[#8c5d3c]/70 focus:outline-none focus:ring-2 focus:ring-[#9de7f2]"
+            style="font-family: 'Architects Daughter', cursive;"
+          />
+        </div>
+
+        <div>
+          <label for="auth-pin" class="block text-xs font-extrabold uppercase tracking-wider text-[#3b2316] mb-1">
+            4-Digit PIN
+          </label>
+          <input
+            id="auth-pin"
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            pattern="\d{4}"
+            autocomplete="current-password"
+            placeholder="••••"
+            class="w-full bg-[#fcf8eb] border-2 border-[#3b2316] rounded-xl px-3 py-2 text-base tracking-[0.4em] text-[#3b2316] placeholder-[#8c5d3c]/70 focus:outline-none focus:ring-2 focus:ring-[#9de7f2]"
+            style="font-family: 'Courier Prime', monospace;"
+          />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs font-bold text-[#a83c32] bg-[#ffc2d1]/50 border border-[#a83c32] rounded-lg px-2.5 py-1.5"></p>
+        <p id="auth-success" class="hidden text-xs font-bold text-[#3b2316] bg-[#e5f29d]/80 border border-[#3b2316] rounded-lg px-2.5 py-1.5"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            id="auth-switch-mode-btn"
+            type="button"
+            class="text-xs font-bold text-[#4a2e1b] underline hover:text-[#a83c32] cursor-pointer"
+          >
+            Already have an account? Log In
+          </button>
+          <button
+            id="auth-submit-btn"
+            type="submit"
+            class="btn-vintage-add px-4 py-1.5 text-sm font-extrabold"
+            style="font-family: 'Architects Daughter', cursive;"
+          >
+            Create Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vintage Ink-Stamp Toast -->
+  <div id="vintage-toast" role="status" aria-live="polite">✦ SAVED TO BOOK!</div>
+
+  <!-- =========================================================================
+       4. APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    (function () {
+      const ACCOUNTS_KEY = "blinknotes_accounts_v1";
+      const ACTIVE_USER_KEY = "blinknotes_active_user_v1";
+      const GUEST_STORAGE_KEY = "blinknotes_guest";
+
+      const DEFAULT_CATEGORIES = [
+        { id: "All Notes", name: "All Notes", icon: "📖", spine: "#3b2316", desc: "Every ripped page across your entire desk" },
+        { id: "Daily Thoughts", name: "Daily Thoughts", icon: "🌸", spine: "#ffb6c9", desc: "Journaling, reflections & little moments" },
+        { id: "To-Do & Lists", name: "To-Do & Lists", icon: "✓", spine: "#9de7f2", desc: "Checklists, errands & daily goals" },
+        { id: "Study & Ideas", name: "Study & Ideas", icon: "✎", spine: "#d39df2", desc: "Class notes, sketches & bright sparks" },
+        { id: "Dreams & Memories", name: "Dreams & Memories", icon: "★", spine: "#a83c32", desc: "Keepsakes, stories & favorite memories" }
+      ];
+
+      const DEFAULT_NOTES = [
+        {
+          id: "sample-1",
+          title: "Welcome Page",
+          text: "Welcome to Blinknotes!\nJot in your iron spiral pocket book above and click + Add to tear off a jagged book page with crisp baby blue lines underneath every word.",
+          font: "'Architects Daughter', cursive",
+          ink: "#3b2316",
+          tape: "#d39df2",
+          category: "Daily Thoughts",
+          createdAt: "Today",
+          dragX: 0,
+          dragY: 0,
+          zIndex: 1
+        },
+        {
+          id: "sample-2",
+          title: "Coffee & Reading",
+          text: "• Iced vanilla latte\n• Vintage postcard stamps\n• Sketching on baby blue lines\n• Finish chapter 4 tonight",
+          font: "'Patrick Hand', cursive",
+          ink: "#a83c32",
+          tape: "#9de7f2",
+          category: "To-Do & Lists",
+          createdAt: "Today",
+          dragX: 0,
+          dragY: 0,
+          zIndex: 2
+        }
+      ];
+
+      // State
+      let currentUser = null;
+      let authMode = "signup";
+      let notes = [];
+      let categories = [];
+      let activeCategory = "All Notes";
+      let selectedFont = "'Architects Daughter', cursive";
+      let selectedInk = "#3b2316";
+      let selectedTape = "#9de7f2";
+      let searchQuery = "";
+      let topZIndex = 20;
+
+      // DOM References
+      const introOverlay = document.getElementById("book-intro-overlay");
+      const bookStage = document.getElementById("book-stage");
+      const bookCover = document.getElementById("book-front-cover");
+      const replayIntroBtn = document.getElementById("replay-intro-btn");
+
+      const openLobbyBtn = document.getElementById("open-lobby-btn");
+      const closeLobbyBtn = document.getElementById("close-lobby-btn");
+      const lobbyOverlay = document.getElementById("categories-lobby-overlay");
+      const categoriesGrid = document.getElementById("categories-grid");
+      const newCategoryInput = document.getElementById("new-category-input");
+      const createCategoryBtn = document.getElementById("create-category-btn");
+      const lobbyFeedback = document.getElementById("lobby-feedback");
+      const activeCategoryPill = document.getElementById("active-category-pill");
+      const composerCategoryBadge = document.getElementById("composer-category-badge");
+      const composerCategoryName = document.getElementById("composer-category-name");
+      const wallHeading = document.getElementById("wall-heading");
+
+      const composerPaperSheet = document.getElementById("composer-paper-sheet");
+      const titleInput = document.getElementById("note-title-input");
+      const bodyInput = document.getElementById("note-body-input");
+      const fontSelector = document.getElementById("font-selector");
+      const activeFontLabel = document.getElementById("active-font-label");
+      const addNoteBtn = document.getElementById("add-note-btn");
+      const clearComposerBtn = document.getElementById("clear-composer-btn");
+      const composerStatus = document.getElementById("composer-status");
+
+      const headerSaveBtn = document.getElementById("header-save-btn");
+      const composerSaveBtn = document.getElementById("composer-save-btn");
+      const vintageToast = document.getElementById("vintage-toast");
+
+      const authLoggedOutControls = document.getElementById("auth-logged-out-controls");
+      const authLoggedInControls = document.getElementById("auth-logged-in-controls");
+      const currentUserBadge = document.getElementById("current-user-badge");
+      const openSignupBtn = document.getElementById("open-signup-btn");
+      const openLoginBtn = document.getElementById("open-login-btn");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      const authModalOverlay = document.getElementById("auth-modal-overlay");
+      const authModalTitle = document.getElementById("auth-modal-title");
+      const authModalSubtitle = document.getElementById("auth-modal-subtitle");
+      const authModalPill = document.getElementById("auth-modal-pill");
+      const closeAuthBtn = document.getElementById("close-auth-btn");
+      const authForm = document.getElementById("auth-form");
+      const authUsernameInput = document.getElementById("auth-username");
+      const authPinInput = document.getElementById("auth-pin");
+      const authError = document.getElementById("auth-error");
+      const authSuccess = document.getElementById("auth-success");
+      const authSwitchModeBtn = document.getElementById("auth-switch-mode-btn");
+      const authSubmitBtn = document.getElementById("auth-submit-btn");
+
+      const notepadsGrid = document.getElementById("notepads-grid");
+      const emptyState = document.getElementById("empty-state");
+      const noteCountEl = document.getElementById("note-count");
+      const searchInput = document.getElementById("search-notes");
+
+      /* -----------------------------------------------------------------------
+         1. 3D BOOK-OPENING INTRO
+         ----------------------------------------------------------------------- */
+      let introTimers = [];
+      function clearIntroTimers() {
+        introTimers.forEach((id) => clearTimeout(id));
+        introTimers = [];
+      }
+
+      function dismissBookIntro() {
+        clearIntroTimers();
+        bookCover.classList.add("is-open");
+        bookStage.classList.add("zooming");
+        introTimers.push(
+          setTimeout(() => {
+            introOverlay.classList.add("fade-out");
+          }, 520)
+        );
+      }
+
+      function playBookIntro() {
+        clearIntroTimers();
+        introOverlay.classList.remove("fade-out");
+        bookCover.classList.remove("is-open");
+        bookStage.classList.remove("zooming");
+
+        introTimers.push(
+          setTimeout(() => {
+            bookCover.classList.add("is-open");
+          }, 950)
+        );
+        introTimers.push(
+          setTimeout(() => {
+            bookStage.classList.add("zooming");
+          }, 1750)
+        );
+        introTimers.push(
+          setTimeout(() => {
+            introOverlay.classList.add("fade-out");
+          }, 2250)
+        );
+      }
+
+      bookCover.addEventListener("click", dismissBookIntro);
+      replayIntroBtn.addEventListener("click", playBookIntro);
+
+      /* -----------------------------------------------------------------------
+         2. LOCALSTORAGE HELPERS (PER-USER KEYS + GUEST FALLBACK)
+         ----------------------------------------------------------------------- */
+      function normalizeUsername(name) {
+        return name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      }
+
+      function getUserDataKey(username) {
+        return username ? `blinknotes_user_${normalizeUsername(username)}` : GUEST_STORAGE_KEY;
+      }
+
+      function loadAccounts() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          }
+        } catch (err) {
+          console.warn("Could not read accounts:", err);
+        }
+        return {};
+      }
+
+      function saveAccounts(accounts) {
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        } catch (err) {
+          console.warn("Could not save accounts:", err);
+        }
+      }
+
+      function loadUserWorkspace(username) {
+        const key = getUserDataKey(username);
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              notes = Array.isArray(parsed.notes) ? parsed.notes : (username ? [] : [...DEFAULT_NOTES]);
+              categories =
+                Array.isArray(parsed.categories) && parsed.categories.length > 0
+                  ? parsed.categories
+                  : [...DEFAULT_CATEGORIES];
+              activeCategory = parsed.activeCategory || "All Notes";
+              titleInput.value = (parsed.draft && parsed.draft.title) || "";
+              bodyInput.value = (parsed.draft && parsed.draft.body) || "";
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("Could not read workspace:", err);
+        }
+        notes = username ? [] : [...DEFAULT_NOTES];
+        categories = [...DEFAULT_CATEGORIES];
+        activeCategory = "All Notes";
+        titleInput.value = "";
+        bodyInput.value = "";
+        saveAllToStorage();
+      }
+
+      function saveAllToStorage() {
+        const key = getUserDataKey(currentUser);
+        const payload = {
+          notes,
+          categories,
+          activeCategory,
+          draft: {
+            title: titleInput.value,
+            body: bodyInput.value
+          },
+          savedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(key, JSON.stringify(payload));
+        } catch (err) {
+          console.warn("Could not save workspace to localStorage:", err);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        vintageToast.textContent = message;
+        vintageToast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          vintageToast.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      function triggerManualSave() {
+        saveAllToStorage();
+        showToast(currentUser ? `✦ SAVED TO ${currentUser.toUpperCase()}'S BOOK!` : "✦ SAVED TO BOOK!");
+      }
+
+      headerSaveBtn.addEventListener("click", triggerManualSave);
+      composerSaveBtn.addEventListener("click", triggerManualSave);
+      titleInput.addEventListener("input", saveAllToStorage);
+      bodyInput.addEventListener("input", saveAllToStorage);
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          triggerManualSave();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         3. SIGN UP / LOG IN / LOG OUT LOGIC
+         ----------------------------------------------------------------------- */
+      function updateAuthUI() {
+        if (currentUser) {
+          authLoggedOutControls.classList.add("hidden");
+          authLoggedInControls.classList.remove("hidden");
+          currentUserBadge.textContent = `👤 ${currentUser}`;
+        } else {
+          authLoggedOutControls.classList.remove("hidden");
+          authLoggedInControls.classList.add("hidden");
+        }
+      }
+
+      function openAuthModal(mode) {
+        authMode = mode;
+        authError.classList.add("hidden");
+        authSuccess.classList.add("hidden");
+        authUsernameInput.value = "";
+        authPinInput.value = "";
+
+        if (mode === "signup") {
+          authModalTitle.textContent = "Sign Up";
+          authModalSubtitle.textContent = "Create a username & made-up 4-digit PIN for your own Blinknotes desk.";
+          authModalPill.textContent = "New Locker";
+          authSubmitBtn.textContent = "Create Account";
+          authSwitchModeBtn.textContent = "Already have an account? Log In";
+        } else {
+          authModalTitle.textContent = "Log In";
+          authModalSubtitle.textContent = "Enter your username & 4-digit PIN to open your saved notes.";
+          authModalPill.textContent = "Welcome Back";
+          authSubmitBtn.textContent = "Open My Desk";
+          authSwitchModeBtn.textContent = "Need an account? Sign Up";
+        }
+
+        authModalOverlay.classList.add("is-open");
+        setTimeout(() => authUsernameInput.focus(), 60);
+      }
+
+      function closeAuthModal() {
+        authModalOverlay.classList.remove("is-open");
+      }
+
+      function showAuthError(msg) {
+        authSuccess.classList.add("hidden");
+        authError.textContent = msg;
+        authError.classList.remove("hidden");
+      }
+
+      function showAuthSuccess(msg) {
+        authError.classList.add("hidden");
+        authSuccess.textContent = msg;
+        authSuccess.classList.remove("hidden");
+      }
+
+      openSignupBtn.addEventListener("click", () => openAuthModal("signup"));
+      openLoginBtn.addEventListener("click", () => openAuthModal("login"));
+      closeAuthBtn.addEventListener("click", closeAuthModal);
+      authModalOverlay.addEventListener("click", (e) => {
+        if (e.target === authModalOverlay) closeAuthModal();
+      });
+
+      authSwitchModeBtn.addEventListener("click", () => {
+        openAuthModal(authMode === "signup" ? "login" : "signup");
+      });
+
+      authPinInput.addEventListener("input", () => {
+        authPinInput.value = authPinInput.value.replace(/\D/g, "").slice(0, 4);
+      });
+
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawUser = authUsernameInput.value.trim();
+        const normUser = normalizeUsername(rawUser);
+        const pin = authPinInput.value.trim();
+
+        if (!rawUser || !/^[a-zA-Z0-9_]{2,}$/.test(rawUser)) {
+          showAuthError("Username must be at least 2 letters, numbers, or underscores.");
+          authUsernameInput.focus();
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          showAuthError("Your PIN must be strictly 4 numeric digits (e.g., 1234).");
+          authPinInput.focus();
+          return;
+        }
+
+        const accounts = loadAccounts();
+
+        if (authMode === "signup") {
+          if (accounts[normUser]) {
+            showAuthError("That username is already taken! Try logging in instead.");
+            return;
+          }
+          accounts[normUser] = { displayName: rawUser, pin };
+          saveAccounts(accounts);
+          currentUser = rawUser;
+          localStorage.setItem(ACTIVE_USER_KEY, normUser);
+          loadUserWorkspace(currentUser);
+          updateAuthUI();
+          updateCategoryIndicators();
+          renderNotes();
+          showAuthSuccess(`Account created! Opening ${currentUser}'s desk...`);
+          setTimeout(() => {
+            closeAuthModal();
+            showToast(`✦ WELCOME, ${currentUser.toUpperCase()}!`);
+          }, 550);
+        } else {
+          const acct = accounts[normUser];
+          if (!acct) {
+            showAuthError("No account found with that username. Try Sign Up!");
+            return;
+          }
+          if (acct.pin !== pin) {
+            showAuthError("Wrong 4-digit PIN. Please try again.");
+            authPinInput.focus();
+            return;
+          }
+          currentUser = acct.displayName || rawUser;
+          localStorage.setItem(ACTIVE_USER_KEY, normUser);
+          loadUserWorkspace(currentUser);
+          updateAuthUI();
+          updateCategoryIndicators();
+          renderNotes();
+          showAuthSuccess(`Welcome back, ${currentUser}!`);
+          setTimeout(() => {
+            closeAuthModal();
+            showToast(`✦ LOGGED IN: ${currentUser.toUpperCase()}`);
+          }, 450);
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        saveAllToStorage();
+        currentUser = null;
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        loadUserWorkspace(null);
+        updateAuthUI();
+        updateCategoryIndicators();
+        renderNotes();
+        showToast("✦ LOGGED OUT — GUEST DESK");
+      });
+
+      /* -----------------------------------------------------------------------
+         4. CATEGORIES LOBBY LOGIC
+         ----------------------------------------------------------------------- */
+      function updateCategoryIndicators() {
+        activeCategoryPill.textContent = activeCategory;
+        composerCategoryName.textContent = activeCategory;
+        wallHeading.textContent =
+          activeCategory === "All Notes"
+            ? "Your Ripped Book Pages"
+            : `Chapter: ${activeCategory}`;
+      }
+
+      function openCategoriesLobby() {
+        renderCategoriesLobby();
+        lobbyOverlay.classList.add("is-open");
+      }
+
+      function closeCategoriesLobby() {
+        lobbyOverlay.classList.remove("is-open");
+        lobbyFeedback.classList.add("hidden");
+      }
+
+      function selectCategory(catName) {
+        activeCategory = catName;
+        updateCategoryIndicators();
+        renderNotes();
+        saveAllToStorage();
+        closeCategoriesLobby();
+        bodyInput.focus();
+      }
+
+      function renderCategoriesLobby() {
+        categoriesGrid.innerHTML = "";
+
+        categories.forEach((cat) => {
+          const count =
+            cat.id === "All Notes"
+              ? notes.length
+              : notes.filter((n) => (n.category || "All Notes") === cat.name).length;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "category-book-card" + (activeCategory === cat.name ? " is-selected" : "");
+          card.style.setProperty("--book-spine", cat.spine || "#a83c32");
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 text-base font-extrabold text-[#3b2316]" style="font-family: 'Playfair Display', serif;">
+                <span>${cat.icon || "📕"}</span>
+                <span>${cat.name}</span>
+              </span>
+              <span class="bg-[#ffb6c9] border border-[#3b2316] rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-[#3b2316]">
+                ${count} ${count === 1 ? "page" : "pages"}
+              </span>
+            </div>
+            <p class="text-xs text-[#4a2e1b] mb-2" style="font-family: 'Architects Daughter', cursive;">
+              ${cat.desc || "Custom book chapter for your notes"}
+            </p>
+            <div class="flex items-center justify-between text-[11px] font-bold text-[#a83c32]">
+              <span>${activeCategory === cat.name ? "★ Currently Open" : "Click to open chapter →"}</span>
+            </div>
+          `;
+
+          card.addEventListener("click", () => selectCategory(cat.name));
+          categoriesGrid.appendChild(card);
+        });
+      }
+
+      function addCustomCategory() {
+        const rawName = newCategoryInput.value.trim();
+        if (!rawName) {
+          lobbyFeedback.textContent = "✎ Please type a name for your new book chapter!";
+          lobbyFeedback.classList.remove("hidden");
+          newCategoryInput.focus();
+          return;
+        }
+
+        const exists = categories.some((c) => c.name.toLowerCase() === rawName.toLowerCase());
+        if (exists) {
+          lobbyFeedback.textContent = "★ That chapter book already exists on your shelf!";
+          lobbyFeedback.classList.remove("hidden");
+          newCategoryInput.focus();
+          return;
+        }
+
+        const spinePalette = ["#a83c32", "#9de7f2", "#d39df2", "#e5f29d", "#ffb6c9", "#3b2316"];
+        const chosenSpine = spinePalette[categories.length % spinePalette.length];
+
+        const newCat = {
+          id: rawName,
+          name: rawName,
+          icon: "🔖",
+          spine: chosenSpine,
+          desc: "Custom chapter book on your Blinknotes shelf"
+        };
+
+        categories.push(newCat);
+        saveAllToStorage();
+        newCategoryInput.value = "";
+        lobbyFeedback.classList.add("hidden");
+        selectCategory(newCat.name);
+      }
+
+      openLobbyBtn.addEventListener("click", openCategoriesLobby);
+      composerCategoryBadge.addEventListener("click", openCategoriesLobby);
+      closeLobbyBtn.addEventListener("click", closeCategoriesLobby);
+      lobbyOverlay.addEventListener("click", (e) => {
+        if (e.target === lobbyOverlay) closeCategoriesLobby();
+      });
+      createCategoryBtn.addEventListener("click", addCustomCategory);
+      newCategoryInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomCategory();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         5. FONT, INK & WASHI TAPE CONTROLS
+         ----------------------------------------------------------------------- */
+      function applyActiveComposerStyle() {
+        document.documentElement.style.setProperty("--active-font", selectedFont);
+        document.documentElement.style.setProperty("--active-ink", selectedInk);
+        bodyInput.style.fontFamily = selectedFont;
+        bodyInput.style.color = selectedInk;
+        titleInput.style.fontFamily = selectedFont;
+        titleInput.style.color = selectedInk;
+        activeFontLabel.textContent = fontSelector.options[fontSelector.selectedIndex].text;
+      }
+
+      fontSelector.addEventListener("change", (e) => {
+        selectedFont = e.target.value;
+        applyActiveComposerStyle();
+      });
+
+      document.querySelectorAll(".ink-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedInk = btn.dataset.ink;
+          document.querySelectorAll(".ink-btn").forEach((b) => {
+            b.classList.remove("ring-2", "ring-offset-1", "ring-[#a83c32]");
+          });
+          btn.classList.add("ring-2", "ring-offset-1", "ring-[#a83c32]");
+          applyActiveComposerStyle();
+        });
+      });
+
+      document.querySelectorAll(".tape-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTape = btn.dataset.tape;
+          document.querySelectorAll(".tape-btn").forEach((b) => {
+            b.classList.remove("ring-2", "ring-offset-1", "ring-[#3b2316]");
+          });
+          btn.classList.add("ring-2", "ring-offset-1", "ring-[#3b2316]");
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         6. ADD, EDIT, SAVE & RIP BOOK PAGES
+         ----------------------------------------------------------------------- */
+      function showStatus(msg) {
+        composerStatus.textContent = msg;
+        composerStatus.classList.remove("hidden");
+        setTimeout(() => {
+          composerStatus.classList.add("hidden");
+        }, 2600);
+      }
+
+      function animateComposerSheetTear() {
+        const ghost = document.createElement("div");
+        ghost.className = "composer-tear-ghost";
+        composerPaperSheet.appendChild(ghost);
+        setTimeout(() => {
+          if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        }, 480);
+      }
+
+      function addNewNote() {
+        const text = bodyInput.value.trim();
+        const title = titleInput.value.trim();
+
+        if (!text) {
+          showStatus("✎ Write something on the baby blue lines before clicking + Add!");
+          bodyInput.focus();
+          return;
+        }
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const dateStr = now.toLocaleDateString([], { month: "short", day: "numeric" });
+
+        topZIndex += 1;
+        const newNote = {
+          id: "note-" + Date.now(),
+          title: title || "Book Excerpt",
+          text: text,
+          font: selectedFont,
+          ink: selectedInk,
+          tape: selectedTape,
+          category: activeCategory,
+          createdAt: `${dateStr} • ${timeStr}`,
+          dragX: 0,
+          dragY: 0,
+          zIndex: topZIndex
+        };
+
+        animateComposerSheetTear();
+        notes.unshift(newNote);
+        titleInput.value = "";
+        bodyInput.value = "";
+        composerStatus.classList.add("hidden");
+
+        saveAllToStorage();
+        renderNotes();
+        showToast("✓ Auto-Saved!");
+        bodyInput.focus();
+      }
+
+      addNoteBtn.addEventListener("click", addNewNote);
+
+      bodyInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          addNewNote();
+        }
+      });
+
+      clearComposerBtn.addEventListener("click", () => {
+        titleInput.value = "";
+        bodyInput.value = "";
+        composerStatus.classList.add("hidden");
+        saveAllToStorage();
+        bodyInput.focus();
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderNotes();
+      });
+
+      function deleteNote(id, cardEl) {
+        if (cardEl && !cardEl.classList.contains("is-ripping")) {
+          cardEl.classList.add("is-ripping");
+          setTimeout(() => {
+            notes = notes.filter((n) => n.id !== id);
+            saveAllToStorage();
+            renderNotes();
+          }, 620);
+        } else {
+          notes = notes.filter((n) => n.id !== id);
+          saveAllToStorage();
+          renderNotes();
+        }
+      }
+
+      function updateNoteText(id, newText) {
+        const target = notes.find((n) => n.id === id);
+        if (target) {
+          target.text = newText.trim() || "(Empty note)";
+          saveAllToStorage();
+        }
+      }
+
+      function cycleNoteFont(id) {
+        const fontOptions = [
+          "'Architects Daughter', cursive",
+          "'Patrick Hand', cursive",
+          "'Caveat', cursive",
+          "'Indie Flower', cursive",
+          "'Courier Prime', monospace",
+          "'Playfair Display', serif"
+        ];
+        const target = notes.find((n) => n.id === id);
+        if (target) {
+          const idx = fontOptions.indexOf(target.font);
+          target.font = fontOptions[(idx + 1) % fontOptions.length];
+          saveAllToStorage();
+          renderNotes();
+        }
+      }
+
+      function enableNoteDragging(wrapper, note) {
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let originX = Number(note.dragX) || 0;
+        let originY = Number(note.dragY) || 0;
+
+        wrapper.style.setProperty("--drag-x", `${originX}px`);
+        wrapper.style.setProperty("--drag-y", `${originY}px`);
+        if (note.zIndex) {
+          wrapper.style.zIndex = note.zIndex;
+          if (note.zIndex >= topZIndex) topZIndex = note.zIndex + 1;
+        }
+
+        const shouldIgnoreDrag = (target) => {
+          return Boolean(
+            target.closest("button") ||
+            target.closest("textarea") ||
+            target.closest("input") ||
+            target.closest(".notepad-typed-content")
+          );
+        };
+
+        const onPointerDown = (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          if (shouldIgnoreDrag(e.target)) return;
+
+          isDragging = true;
+          originX = Number(note.dragX) || 0;
+          originY = Number(note.dragY) || 0;
+          startX = e.clientX;
+          startY = e.clientY;
+
+          topZIndex += 1;
+          note.zIndex = topZIndex;
+          wrapper.style.zIndex = topZIndex;
+          wrapper.classList.add("is-dragging");
+
+          if (wrapper.setPointerCapture && e.pointerId !== undefined) {
+            try {
+              wrapper.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          const nextX = originX + (e.clientX - startX);
+          const nextY = originY + (e.clientY - startY);
+          note.dragX = nextX;
+          note.dragY = nextY;
+          wrapper.style.setProperty("--drag-x", `${nextX}px`);
+          wrapper.style.setProperty("--drag-y", `${nextY}px`);
+        };
+
+        const onPointerUp = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          wrapper.classList.remove("is-dragging");
+          if (wrapper.releasePointerCapture && e.pointerId !== undefined) {
+            try {
+              wrapper.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+          saveAllToStorage();
+        };
+
+        wrapper.addEventListener("pointerdown", onPointerDown);
+        wrapper.addEventListener("pointermove", onPointerMove);
+        wrapper.addEventListener("pointerup", onPointerUp);
+        wrapper.addEventListener("pointercancel", onPointerUp);
+      }
+
+      /* -----------------------------------------------------------------------
+         7. RENDER RIPPED BOOK-PAGE NOTES
+         ----------------------------------------------------------------------- */
+      function renderNotes() {
+        const filtered = notes.filter((note) => {
+          const matchesCategory =
+            activeCategory === "All Notes" ||
+            (note.category || "All Notes") === activeCategory;
+          if (!matchesCategory) return false;
+          if (!searchQuery) return true;
+          return (
+            note.text.toLowerCase().includes(searchQuery) ||
+            (note.title && note.title.toLowerCase().includes(searchQuery))
+          );
+        });
+
+        noteCountEl.textContent = filtered.length;
+        notepadsGrid.innerHTML = "";
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove("hidden");
+          return;
+        }
+        emptyState.classList.add("hidden");
+
+        const pageTilts = ["-0.65deg", "0.55deg", "-0.35deg", "0.75deg", "-0.5deg", "0.4deg"];
+
+        filtered.forEach((note, index) => {
+          const wrapper = document.createElement("article");
+          wrapper.className = "mini-notepad-wrapper";
+          wrapper.style.animationDelay = `${Math.min(index * 45, 300)}ms`;
+          wrapper.style.setProperty("--page-tilt", pageTilts[index % pageTilts.length]);
+
+          const tape = document.createElement("div");
+          tape.className = "washi-tape";
+          tape.style.backgroundColor = note.tape || "#9de7f2";
+          wrapper.appendChild(tape);
+
+          const bookSheet = document.createElement("div");
+          bookSheet.className = "ripped-book-sheet";
+
+          const spineHoles = document.createElement("div");
+          spineHoles.className = "spine-tear-holes";
+          for (let h = 0; h < 5; h++) {
+            const hole = document.createElement("span");
+            hole.className = "spine-tear-hole";
+            spineHoles.appendChild(hole);
+          }
+          bookSheet.appendChild(spineHoles);
+
+          const pageHeader = document.createElement("div");
+          pageHeader.className = "book-page-header";
+
+          const metaBox = document.createElement("div");
+          metaBox.className = "min-w-0 flex-1";
+
+          const titleEl = document.createElement("h3");
+          titleEl.className = "font-bold text-sm text-[#3b2316] truncate";
+          titleEl.style.fontFamily = note.font || "'Architects Daughter', cursive";
+          titleEl.textContent = note.title || "Book Excerpt";
+
+          const dateEl = document.createElement("span");
+          dateEl.className = "block text-[11px] font-bold text-[#8c5d3c]";
+          const noteCat = note.category && note.category !== "All Notes" ? ` • 📚 ${note.category}` : "";
+          dateEl.textContent = `${note.createdAt || ""}${noteCat}`;
+
+          metaBox.appendChild(titleEl);
+          metaBox.appendChild(dateEl);
+
+          const actionsBox = document.createElement("div");
+          actionsBox.className = "flex items-center gap-1 shrink-0";
+
+          const fontCycleBtn = document.createElement("button");
+          fontCycleBtn.type = "button";
+          fontCycleBtn.className =
+            "px-2 py-0.5 rounded-md bg-[#fffef9] hover:bg-[#9de7f2] border border-[#3b2316] text-[11px] font-bold text-[#3b2316] transition cursor-pointer";
+          fontCycleBtn.title = "Switch handwriting font on this page";
+          fontCycleBtn.textContent = "Aa";
+          fontCycleBtn.addEventListener("click", () => cycleNoteFont(note.id));
+
+          const saveNoteBtn = document.createElement("button");
+          saveNoteBtn.type = "button";
+          saveNoteBtn.className =
+            "px-2 py-0.5 rounded-md bg-[#e5f29d] hover:brightness-105 border border-[#3b2316] text-[11px] font-bold text-[#3b2316] transition cursor-pointer";
+          saveNoteBtn.title = "Save this note";
+          saveNoteBtn.textContent = "Save";
+
+          const ripBtn = document.createElement("button");
+          ripBtn.type = "button";
+          ripBtn.className =
+            "px-2 py-0.5 rounded-md bg-[#a83c32] hover:brightness-110 active:translate-y-0.5 border border-[#3b2316] text-[11px] font-bold text-[#fffef9] flex items-center gap-1 shadow-[0_2px_0_#3b2316] transition cursor-pointer";
+          ripBtn.title = "Rip away this book page";
+          ripBtn.innerHTML = "<span>✂</span><span>Rip</span>";
+          ripBtn.addEventListener("click", () => deleteNote(note.id, wrapper));
+
+          actionsBox.appendChild(fontCycleBtn);
+          actionsBox.appendChild(saveNoteBtn);
+          actionsBox.appendChild(ripBtn);
+
+          pageHeader.appendChild(metaBox);
+          pageHeader.appendChild(actionsBox);
+
+          const perfSeam = document.createElement("div");
+          perfSeam.className = "perforation-seam";
+
+          const ruledSheet = document.createElement("div");
+          ruledSheet.className = "notepad-ruled-sheet";
+
+          const textPara = document.createElement("p");
+          textPara.className = "notepad-typed-content cursor-text";
+          textPara.style.fontFamily = note.font || "'Architects Daughter', cursive";
+          textPara.style.color = note.ink || "#3b2316";
+          textPara.textContent = note.text;
+          textPara.title = "Click to edit note inline";
+
+          let activeEditor = null;
+
+          saveNoteBtn.addEventListener("click", () => {
+            if (activeEditor) {
+              updateNoteText(note.id, activeEditor.value);
+              activeEditor = null;
+              renderNotes();
+            } else {
+              saveAllToStorage();
+            }
+            showToast("✦ SAVED TO BOOK!");
+          });
+
+          textPara.addEventListener("click", () => {
+            const inlineTextarea = document.createElement("textarea");
+            inlineTextarea.className = "notepad-inline-edit";
+            inlineTextarea.style.fontFamily = note.font || "'Architects Daughter', cursive";
+            inlineTextarea.style.color = note.ink || "#3b2316";
+            inlineTextarea.value = note.text;
+            activeEditor = inlineTextarea;
+
+            ruledSheet.replaceChild(inlineTextarea, textPara);
+            inlineTextarea.focus();
+
+            const commitEdit = () => {
+              if (!activeEditor) return;
+              updateNoteText(note.id, inlineTextarea.value);
+              activeEditor = null;
+              renderNotes();
+            };
+
+            inlineTextarea.addEventListener("blur", commitEdit);
+            inlineTextarea.addEventListener("keydown", (ev) => {
+              if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+                ev.preventDefault();
+                commitEdit();
+              }
+            });
+          });
+
+          ruledSheet.appendChild(textPara);
+
+          const pageFooter = document.createElement("div");
+          pageFooter.className = "book-page-footer";
+          const pageNum = ((index * 7 + 14) % 98) + 1;
+          pageFooter.innerHTML = `<span>~ Blinknotes Ledger ~</span><span class="font-bold text-[#4a2e1b]">p. ${pageNum}</span>`;
+
+          const dogEar = document.createElement("div");
+          dogEar.className = "book-page-dogear";
+
+          bookSheet.appendChild(pageHeader);
+          bookSheet.appendChild(perfSeam);
+          bookSheet.appendChild(ruledSheet);
+          bookSheet.appendChild(pageFooter);
+          bookSheet.appendChild(dogEar);
+
+          wrapper.appendChild(bookSheet);
+          enableNoteDragging(wrapper, note);
+          notepadsGrid.appendChild(wrapper);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE APP
+         ----------------------------------------------------------------------- */
+      function initApp() {
+        const accounts = loadAccounts();
+        const savedNormUser = localStorage.getItem(ACTIVE_USER_KEY);
+        if (savedNormUser && accounts[savedNormUser]) {
+          currentUser = accounts[savedNormUser].displayName || savedNormUser;
+        } else {
+          currentUser = null;
+        }
+        loadUserWorkspace(currentUser);
+        updateAuthUI();
+        updateCategoryIndicators();
+        applyActiveComposerStyle();
+        renderNotes();
+        playBookIntro();
+      }
+
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
